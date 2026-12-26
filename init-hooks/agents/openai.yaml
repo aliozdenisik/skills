@@ -1,0 +1,6 @@
+---
+interface:
+  display_name: "Init Hooks"
+  short_description: "Set up project quality gates"
+policy:
+  allow_implicit_invocation: false

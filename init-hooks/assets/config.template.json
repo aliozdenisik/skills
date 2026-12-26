@@ -1,0 +1,137 @@
+{
+  "_description": "quality_hook.py reads this file. During installation, remove the languages and tools the project doesn't use — don't copy this verbatim, prune it against the detection result.",
+  "_todo": [
+    "project_root: write the absolute project path",
+    "python.venv: the detected venv directory name; if there is no venv, delete this key entirely",
+    "post_tool.by_extension: delete extensions the project doesn't have",
+    "stop.checks: delete entries for tools that aren't installed",
+    "replace 'src' in bandit and similar commands with the real source directory detect_stack found (source_dirs)",
+    "delete these two underscore-prefixed keys during installation"
+  ],
+  "version": 1,
+  "project_root": "ABSOLUTE_PROJECT_PATH",
+  "python": {
+    "venv": ".venv"
+  },
+
+  "post_tool": {
+    "timeout_seconds": 20,
+    "max_output_lines": 60,
+    "by_extension": {
+      ".py": [
+        ["ruff", "check", "--fix", "--force-exclude", "{file}"],
+        ["ruff", "format", "--force-exclude", "{file}"]
+      ],
+      ".pyi": [
+        ["ruff", "check", "--fix", "--force-exclude", "{file}"],
+        ["ruff", "format", "--force-exclude", "{file}"]
+      ],
+      ".ipynb": [
+        ["ruff", "check", "--fix", "--force-exclude", "{file}"],
+        ["ruff", "format", "--force-exclude", "{file}"]
+      ],
+      ".ts": [
+        ["prettier", "--write", "--log-level", "warn", "{file}"],
+        ["eslint", "--fix", "--no-warn-ignored", "{file}"]
+      ],
+      ".tsx": [
+        ["prettier", "--write", "--log-level", "warn", "{file}"],
+        ["eslint", "--fix", "--no-warn-ignored", "{file}"]
+      ],
+      ".js": [
+        ["prettier", "--write", "--log-level", "warn", "{file}"],
+        ["eslint", "--fix", "--no-warn-ignored", "{file}"]
+      ],
+      ".jsx": [
+        ["prettier", "--write", "--log-level", "warn", "{file}"],
+        ["eslint", "--fix", "--no-warn-ignored", "{file}"]
+      ],
+      ".sh": [
+        ["shfmt", "-w", "-i", "2", "{file}"],
+        ["shellcheck", "-f", "gcc", "{file}"]
+      ],
+      ".bash": [
+        ["shfmt", "-w", "-i", "2", "{file}"],
+        ["shellcheck", "-f", "gcc", "{file}"]
+      ],
+      ".yaml": [["yamllint", "-f", "parsable", "{file}"]],
+      ".yml": [["yamllint", "-f", "parsable", "{file}"]],
+      ".json": [["prettier", "--write", "--log-level", "warn", "{file}"]],
+      ".md": [["prettier", "--write", "--log-level", "warn", "{file}"]]
+    }
+  },
+
+  "stop": {
+    "timeout_seconds": 180,
+    "max_output_lines": 80,
+    "checks": [
+      {
+        "name": "ruff (lint)",
+        "cmd": ["ruff", "check", "--force-exclude", "{files}"],
+        "extensions": [".py", ".pyi", ".ipynb"],
+        "blocking": true
+      },
+      {
+        "name": "pyright (type check)",
+        "cmd": ["pyright"],
+        "extensions": [".py", ".pyi"],
+        "requires_match": true,
+        "blocking": true,
+        "timeout_seconds": 240
+      },
+      {
+        "name": "tsc (type check)",
+        "cmd": ["npx", "tsc", "--noEmit"],
+        "extensions": [".ts", ".tsx"],
+        "requires_match": true,
+        "blocking": true,
+        "timeout_seconds": 240
+      },
+      {
+        "name": "hadolint (Dockerfile)",
+        "cmd": ["hadolint", "{files}"],
+        "extensions": [".dockerfile", "Dockerfile"],
+        "blocking": true
+      },
+      {
+        "name": "pytest",
+        "cmd": ["pytest", "-q", "-x", "--no-header"],
+        "extensions": [".py"],
+        "requires_match": true,
+        "blocking": true,
+        "timeout_seconds": 600
+      },
+      {
+        "name": "bandit (security)",
+        "cmd": ["bandit", "-q", "-ll", "-r", "src"],
+        "extensions": [".py"],
+        "requires_match": true,
+        "blocking": true
+      },
+      {
+        "name": "vulture (suspected dead code — report only)",
+        "cmd": ["vulture", "--min-confidence", "80", "{files}"],
+        "extensions": [".py"],
+        "blocking": false
+      }
+    ]
+  },
+
+  "pre_tool": {
+    "denied_command_patterns": [
+      { "pattern": "rm\\s+-[a-zA-Z]*[rR][a-zA-Z]*f", "reason": "recursive force delete" },
+      { "pattern": "git\\s+push\\s+.*--force(?!-with-lease)", "reason": "force push (use --force-with-lease)" },
+      { "pattern": "git\\s+reset\\s+--hard", "reason": "irreversible working-tree reset" },
+      { "pattern": "\\bsudo\\b", "reason": "elevated privileges" },
+      { "pattern": "(cat|less|head|tail|cp|mv)\\s+[^|;&]*\\.env(\\.|\\s|$)", "reason": "access to .env contents" },
+      { "pattern": "curl[^|]*\\|\\s*(bash|sh)", "reason": "download-and-execute from the internet" },
+      { "pattern": "chmod\\s+(-R\\s+)?777", "reason": "overly permissive file mode" }
+    ],
+    "protected_paths": [
+      { "pattern": "(^|/)\\.env(\\.|$)", "reason": "secrets file" },
+      { "pattern": "(^|/)\\.git/", "reason": "git internals" },
+      { "pattern": "(^|/)(\\.venv|venv|node_modules|dist|build|site-packages)/", "reason": "generated or dependency directory" },
+      { "pattern": "(^|/)(id_rsa|id_ed25519|.*\\.pem|.*\\.key)$", "reason": "private key" }
+    ]
+  }
+}

@@ -24,6 +24,7 @@ npx skills add aliozdenisik/skills --skill implement-requirements
 npx skills add aliozdenisik/skills --skill code-structure-cleanup
 npx skills add aliozdenisik/skills --skill requirement-verification
 npx skills add aliozdenisik/skills --skill retro
+npx skills add aliozdenisik/skills --skill init-hooks
 ```
 
 ## Included Skills
@@ -35,6 +36,7 @@ npx skills add aliozdenisik/skills --skill retro
 | [`code-structure-cleanup`](./code-structure-cleanup/SKILL.md) | Refactor working feature code to remove duplicated runtime mechanics, API calls, parsing, validation, or business logic while preserving behavior and public contracts. |
 | [`requirement-verification`](./requirement-verification/SKILL.md) | Audit every mandatory requirement against implemented code and objective test/runtime evidence, gating completion on exact ID coverage via [`scripts/coverage_gate.py`](./requirement-verification/scripts/coverage_gate.py). |
 | [`retro`](./retro/SKILL.md) | Review an agent session and produce evidence-backed recommendations to improve agent instructions, guardrails, and workspace configuration. |
+| [`init-hooks`](./init-hooks/SKILL.md) | Set up or improve both Git hooks and coding-agent hooks that enforce a project's quality rules. |
 
 ## Requirement-Driven Workflow
 
