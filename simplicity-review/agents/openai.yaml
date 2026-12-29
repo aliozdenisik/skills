@@ -1,0 +1,3 @@
+interface:
+  display_name: "Simplicity Review"
+  short_description: "Review a completed change and remove needless complexity"
